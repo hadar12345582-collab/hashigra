@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>השגרה שלי</title>
-<meta name="claude:search" content="אפליקציית ניהול חיים ועסק בעברית: מרכז שליטה יומי, יומן בסגנון Google Calendar עם תצוגות יום, שלושה ימים, שבוע וחודש, גרירת משימות, סוגי ימים, תאריך עברי וחגים, לידים, תוכן, בית והרגלים. עיצוב מינימליסטי בגווני בז׳ ושמנת עם תפריט ניווט תחתון.">
+<meta name="claude:search" content="אפליקציית ניהול חיים ועסק בעברית: מרכז שליטה יומי, יומן עם תורים ללקוחות, סיום טיפול וקבלת תשלום, מאגר לקוחות, קורסים פרטניים, מחירון, כספים, יעדים חכמים, ניתוח תפוסה ושימור לקוחות, יועצת עסקית וסקירות שבועיות. עיצוב מינימליסטי בגווני בז׳ ושמנת.">
 <meta name="theme-color" content="#C6BCB3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -237,21 +237,93 @@ textarea.inp{min-height:70px;resize:vertical}
 .seg button svg{width:18px;height:18px;fill:currentColor;vertical-align:middle}
 .tm2{unicode-bidi:isolate}
 </style>
+<style>
+/* ---- v3 ---- */
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi>div{background:var(--beige);border-radius:14px;padding:11px 12px;min-width:0}
+.kpi b{display:block;font-size:18px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.kpi span{font-size:12px;color:var(--ink2);line-height:1.3;display:block;margin-top:2px}
+.kpi .tap{cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+@media (min-width:700px){ .kpi{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qbtns button{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:11px 8px;font-size:14px}
+.seg.sm button{padding:7px 13px;font-size:13px}
+.toast.tu{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 18px}
+.toast.tu button{color:#fff;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:13px}
+.pick{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.pick .tx{flex:1;min-width:0}.pick b{font-weight:500}
+.res{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:0 10px;margin-bottom:6px}
+.res:empty{display:none}
+.warnbox{background:#F6E6DF;color:#7E4A38;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;line-height:1.45}
+.okbox{background:#E8EFE6;color:#4C6A4F;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;line-height:1.45}
+.sumbox{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--beige);border-radius:14px;padding:10px;margin-bottom:10px;text-align:center}
+.sumbox span{display:block;font-size:12px;color:var(--ink2)}.sumbox b{font-weight:500;font-size:16px}
+.payrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.payrow .inp{margin:0}.payrow select.inp{flex:0 0 42%}
+.task.ap .body{cursor:pointer}
+.apdot{width:10px;height:10px;border-radius:50%;flex:none;margin:0 4px;background:var(--base-d)}
+.apdot.done{background:#7FA27F}.apdot.noshow{background:#C77D62}
+.okmark{width:32px;text-align:center;color:#6E8F6E;flex:none}
+.task.slotrow{background:transparent;border:1.5px dashed var(--line)}
+.task.slotrow .title{color:var(--ink2)}
+.ev2.slot{background:transparent!important;border:1.3px dashed #D9CEC4;color:var(--ink3);box-shadow:none}
+.ev2.slot b{font-weight:400}
+.ev2.noshow{opacity:.4;text-decoration:line-through}
+.daytools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}
+.undo-row{margin:-4px 0 10px}
+.mvrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;font-size:14px}
+.msgbox{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;white-space:pre-wrap;margin-bottom:10px}
+.steps{display:flex;gap:6px;margin:-8px 0 14px;font-size:12px;color:var(--ink3)}
+.steps span{flex:1;text-align:center;padding:6px 2px;border-bottom:2px solid var(--line)}
+.steps span.on{color:var(--ink);border-color:var(--ink)}
+.cbx{width:20px;height:20px;accent-color:var(--ink);flex:none}
+.planrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;background:var(--cat,var(--white));border:1px solid var(--line);border-radius:12px;padding:8px}
+.planrow .inp{margin:0;padding:9px 8px;font-size:14px;min-width:0}
+.planrow .plt,.planrow input[type=date]{flex:1 1 calc(100% - 40px)}
+.planrow input[type=time]{flex:1 1 40%}
+.ins{padding:12px 0;border-bottom:1px solid #F1EBE5}
+.ins:last-child{border-bottom:0}
+.ins-h{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.4}
+.ins-h b{font-weight:500}
+.ins-i{width:24px;flex:none;text-align:center}
+.ins-t{font-size:13.5px;color:var(--ink2);margin:4px 32px 0 0;line-height:1.5}
+.ins-a{font-size:13.5px;margin:6px 32px 0 0;line-height:1.5}.ins-a span{color:var(--ink2)}
+.ins-w{font-size:12px;color:var(--ink3);margin:4px 32px 0 0}
+.ins .pill.big{margin:8px 32px 0 0}
+.stt{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;background:var(--beige);color:var(--ink);flex:none;white-space:nowrap}
+.stt.st-b{background:#E3ECE0}.stt.st-a{background:#EEF1EA}.stt.st-s{background:#F4ECD9}.stt.st-l{background:#F3E3D3}.stt.st-r{background:#F3DDD9}.stt.st-x{background:#EDE9E5;color:var(--ink2)}
+.chg{font-size:12px;white-space:nowrap}.chg.up{color:#5E7F62}.chg.dn{color:#9A5B45}
+.krow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #F1EBE5}
+.krow:last-child{border-bottom:0}.krow .tx{flex:1;min-width:0;font-size:14px}.krow b{font-weight:500;font-size:15px}
+.krow .chg,.krow>span{width:62px;text-align:left;flex:none}
+.wb{padding:12px 0;border-bottom:1px solid #F1EBE5}.wb:last-child{border-bottom:0}
+.wb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}.wb-h b{font-weight:500}
+.wb .pill.big{margin-left:6px}
+.rng{width:100%;margin:2px 0 16px;accent-color:var(--ink)}
+.rcpt img{max-width:100%;max-height:260px;border-radius:12px;display:block;margin-bottom:10px;border:1px solid var(--line)}
+.li.off{opacity:.5}
+.nowbtn{color:#fff;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.chart .cb i{max-width:18px}
+</style>
 </head>
 <body>
 <script>window.addEventListener('error',function(e){if(!e.filename||e.filename.indexOf(location.origin)!==0)return;var d=document.getElementById('crash');if(!d){d=document.createElement('div');d.id='crash';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999;background:#4A3F37;color:#fff;padding:14px;font:14px sans-serif;direction:rtl';document.body.appendChild(d);}d.textContent='משהו השתבש באפליקציה. צלמי את המסך ושלחי לי: '+(e.message||'')+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+')';});</script>
 <div id="app"></div>
 <button class="fab" id="fab" aria-label="הוספה">+</button>
 <nav class="bottom"><div class="in" id="nav"></div></nav>
-<script src="app.js"></script>
-<script src="cal.js"></script>
-<script src="crm.js"></script>
-<script src="store.js"></script>
-<script src="home.js"></script>
-<script src="fin.js"></script>
-<script src="biz2.js"></script>
-<script src="content2.js"></script>
-<script src="life2.js"></script>
-<script src="boot.js"></script>
+<script src="app.js?v=3.0.0"></script>
+<script src="cal.js?v=3.0.0"></script>
+<script src="crm.js?v=3.0.0"></script>
+<script src="store.js?v=3.0.0"></script>
+<script src="home.js?v=3.0.0"></script>
+<script src="fin.js?v=3.0.0"></script>
+<script src="biz2.js?v=3.0.0"></script>
+<script src="content2.js?v=3.0.0"></script>
+<script src="life2.js?v=3.0.0"></script>
+<script src="core3.js?v=3.0.0"></script>
+<script src="book3.js?v=3.0.0"></script>
+<script src="grow3.js?v=3.0.0"></script>
+<script src="biz3.js?v=3.0.0"></script>
+<script src="boot.js?v=3.0.0"></script>
 </body>
 </html>

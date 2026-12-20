@@ -1,9 +1,12 @@
-const CACHE = 'hashigra-v3';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
-  './app.js', './cal.js', './crm.js', './store.js', './home.js', './fin.js', './biz2.js', './content2.js', './life2.js', './boot.js'];
+/* Service worker · השגרה שלי
+   רשת קודם (בלי מטמון הדפדפן), ורק כשאין רשת – העותק השמור. כך גרסה חדשה ב-GitHub מגיעה בפתיחה הבאה. */
+const VERSION = '3.0.0';
+const CACHE = 'hashigra-' + VERSION;
+const JS = ['app','cal','crm','store','home','fin','biz2','content2','life2','core3','book3','grow3','biz3','boot'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', ...JS.map(f => `./${f}.js?v=${VERSION}`)];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(f, {cache:'no-store'}).then(r => r.ok && c.put(f, r)).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -13,18 +16,16 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Network first for the page (so updates arrive), cache fallback when offline
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;  // שירותים חיצוניים: הדפדפן מטפל בהם לבד
   e.respondWith(
-    fetch(req).then(res => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
-      }
+    fetch(req.url, {cache:'no-store', credentials:'same-origin'}).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
+    }).catch(() => caches.match(req, {ignoreSearch: req.mode === 'navigate'}).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });
 
